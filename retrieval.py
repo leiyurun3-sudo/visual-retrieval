@@ -109,7 +109,7 @@ def bounds(query, gallery, bits=4, batch=128):
 
 
 def example():
-    # An illustrative query, also used by the interactive walkthrough.
+    # The five-row worked example in README.md. See prints.py for the live site data.
     names = ["A", "B", "C", "D", "E"]
     upper = [.94, .92, .90, .70, .62]
     exact = [.81, .87, .76, .68, .53]

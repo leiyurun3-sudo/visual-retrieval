@@ -4,7 +4,7 @@
 
 这里把相似度排序和图像复核分开。先用压缩向量估计每个候选可能达到的最高分，再按需读取原向量。每次查询都会留下读过的行号、复核过的图像和最终匹配，方便回看失败原因。
 
-[交互演示](https://leiyurun3-sudo.github.io/#retrieval) · [决策代码](retrieval.py) · [图片建库与查询](photos.py) · [索引和文档对照](compare.py)
+[交互演示](https://leiyurun3-sudo.github.io/#retrieval) · [决策代码](retrieval.py) · [图片建库与查询](photos.py) · [批量检索服务](service.py) · [索引和文档对照](compare.py)
 
 ## 从一个查询开始
 
@@ -38,7 +38,7 @@ python photos.py find gallery images.npz --weights sscd_disc_mixup.torchscript.p
 
 图片数量应不少于 k。建库命令要求新的输出文件。修改图库后请重建索引。文件相对路径和原向量写入索引，分享索引前请留意隐私。
 
-## 从程序批量查询
+## 在本机批量查询
 
 先用上面的命令建立相册，再启动本地服务。服务在启动时读取模型和索引，预计算每行的量化码、缩放因子与误差半径。对同一批图片只调用一次特征编码器。查询按提交顺序返回，相册路径保持相对形式。
 
@@ -53,7 +53,7 @@ python service.py gallery images.npz --weights sscd_disc_mixup.torchscript.pt
 curl "http://127.0.0.1:8772/search?k=5&policy=rank" -F "files=@crop.jpg" -F "files=@second.jpg"
 ```
 
-`results` 保留各自的候选读取顺序与复核残差。`batch_ms` 将进入处理函数后的用时分为等候模型、解码、编码、检索与复核四段，不计网络传输和表单解析。按请求到达时的负载和相册缓存状态比较时延。
+`results` 保留各自的候选读取顺序与复核残差。`batch_ms` 将进入处理函数后的用时分为等候模型、解码、编码、检索与复核四段，不计网络传输和表单解析。首次访问时需要提取候选图的局部特征。再次访问会利用缓存，比较时延时应分开记录冷启动和重复查询。
 
 默认仅监听回环地址，供本地可信调用。单批最多 8 张静态 JPEG、PNG 或 WebP，每张不超过 8 MiB 和 800 万像素。模型串行接批，另外可排队两批。处理队列满时返回 429，服务连接过多时可能返回 503。更换相册或权重后需重建索引并重启服务。
 
