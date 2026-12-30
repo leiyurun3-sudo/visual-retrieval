@@ -7,3 +7,5 @@ __pycache__/
 gallery/
 data/
 .DS_Store
+prints/
+prints.json

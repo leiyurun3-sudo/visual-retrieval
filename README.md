@@ -38,6 +38,16 @@ python photos.py find gallery images.npz --weights sscd_disc_mixup.torchscript.p
 
 图片数量应不少于 k。建库命令要求新的输出文件。修改图库后请重建索引。文件相对路径和原向量写入索引，分享索引前请留意隐私。
 
+## 一张版画的不同印本
+
+[主页上的交互查询](https://leiyurun3-sudo.github.io/#retrieval) 来自大都会艺术博物馆公开的六张版画图像。取 JP1847 的题签、浪尖、远山和船为查询。原图在四个局部的内积排序中都位列第一，用照片样例选出的固定灰度残差阈值却只接受了题签。打开网页可以对照不同印本，检查召回和复核分别做了什么。
+
+以下命令下载六张 [Met Open Access](https://www.metmuseum.org/policies/image-resources) 公共领域图片并重新计算。权重与照片示例相同。默认输出 `prints.json`，包括各次查询的实际分数、上界、复核残差和读取顺序。为了比较策略，脚本预先计算所有候选的复核结果，再用回调按轨迹读取。程序只在明确指定 `--fetch` 时下载图片。
+
+```bash
+python prints.py --fetch --weights sscd_disc_mixup.torchscript.pt
+```
+
 ## 比较图像索引和文档检索
 
 `compare.py` 支持 NumPy 的 `.npz`。每条查询可以有多个相关候选。默认无参数时生成一份多向量演示数据。
